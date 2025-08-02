@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction to Robotics: Dynamics and Control</title>
+    <!-- Updated Plotly.js to a more recent version (v2.32.0) to address console warning -->
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #e9ecef;
+            --accent-color: #0056b3;
+            --text-color: #212529;
+            --bg-color: #ffffff;
+            --card-bg: #f8f9fa;
+            --nav-hover-bg: #dde7f3;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+        }
+
+        .container {
+            display: flex;
+        }
+
+        #sidebar {
+            width: 260px;
+            background-color: var(--secondary-color);
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+            border-right: 1px solid #dee2e6;
+            overflow-y: auto;
+        }
+
+        #sidebar h2 {
+            color: var(--primary-color);
+            text-align: center;
+            font-size: 1.6em;
+            margin-bottom: 30px;
+        }
+
+        #sidebar ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        #sidebar ul li a {
+            display: block;
+            color: var(--text-color);
+            padding: 12px 20px;
+            text-decoration: none;
+            transition: background-color 0.3s, padding-left 0.3s, color 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        #sidebar ul li a:hover {
+            background-color: var(--nav-hover-bg);
+            color: var(--accent-color);
+        }
+        
+        #sidebar ul li a.active {
+            background-color: var(--nav-hover-bg);
+            border-left: 3px solid var(--accent-color);
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        #main-content {
+            margin-left: 260px;
+            padding: 40px;
+            width: calc(100% - 260px);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.8em;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            color: #6c757d;
+        }
+
+        .topic-section {
+            background-color: var(--card-bg);
+            margin-bottom: 35px;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            scroll-margin-top: 20px;
+        }
+
+        .topic-section h3 {
+            font-size: 2.1em;
+            color: var(--primary-color);
+            margin-top: 0;
+            font-weight: 600;
+        }
+
+        .topic-section h4 {
+            font-size: 1.4em;
+            color: #495057;
+            margin-top: 25px;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .math-formula {
+            background-color: #e9ecef;
+            padding: 20px;
+            border-radius: 5px;
+            font-family: "Georgia", "Times New Roman", Times, serif;
+            font-size: 1.2em;
+            margin: 20px 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            text-align: center;
+            color: #343a40;
+        }
+
+        .visual-description {
+            border-left: 4px solid var(--primary-color);
+            padding: 15px 20px;
+            margin-top: 20px;
+            border-radius: 4px;
+            background-color: #fdfdff;
+        }
+
+        .visual-description p {
+            margin: 0;
+            font-style: italic;
+            color: #495057;
+        }
+        
+        .visual-description strong {
+            font-style: normal;
+            color: var(--primary-color);
+        }
+
+        .animation-container {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08); /* Added shadow */
+        }
+
+        .controls {
+            margin: 15px 0;
+        }
+
+        .controls button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .controls button:hover {
+            background-color: var(--accent-color);
+        }
+
+        .controls input[type="range"] {
+            width: 200px;
+            margin: 0 10px;
+        }
+
+        .controls label {
+            font-weight: 500;
+            margin-right: 10px;
+        }
+
+        .plot-container {
+            height: 400px;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        /* NEW STYLES FOR PENDULUM ANIMATION */
+        .pendulum-stage {
+            height: 350px;
+            width: 100%;
+            background: linear-gradient(to bottom, #f0f8ff, #e0f2f7); /* Subtle gradient background */
+            border: 1px solid #cce7ed;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align canvas to top */
+            padding-top: 20px; /* Space from top */
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05); /* Inner shadow for depth */
+        }
+
+        .pendulum-stage canvas {
+            display: block;
+            background-color: transparent; /* Canvas background transparent */
+        }
+
+        .quadrotor-container {
+            height: 350px;
+            width: 100%;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 100%);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* NEW STYLE FOR PID CONTROLLER ANIMATION */
+        .pid-simulation-stage {
+            height: 200px; /* Reduced height for PID canvas */
+            width: 100%;
+            background: linear-gradient(to bottom, #e6f7ff, #cceeff); /* Light blue gradient */
+            border: 1px solid #aaddff;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px; /* Space between canvas and plot */
+        }
+
+        .pid-simulation-stage canvas {
+            display: block;
+            background-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <nav id="sidebar">
+            <h2>Topics</h2>
+            <ul>
+                <li><a href="#topic1">1. Undamped Pendulum</a></li>
+                <li><a href="#topic2">2. Damped Pendulum</a></li>
+                <li><a href="#topic3">3. Controlled Pendulum</a></li>
+                <li><a href="#topic4">4. Energy Analysis</a></li>
+                <li><a href="#topic5">5. Energy Shaping Control</a></li>
+                <li><a href="#topic6">6. N-Link Manipulators</a></li>
+                <li><a href="#topic7">7. Manipulator Control</a></li>
+                <li><a href="#topic8">8. Quadrotor Dynamics</a></li>
+                <li><a href="#topic9">9. Motor & Propeller Dynamics</a></li>
+                <li><a href="#topic10">10. Quadrotor Control</a></li>
+                <li><a href="#topic11">11. Hierarchical Control</a></li>
+                <li><a href="#topic12">12. Full-State Feedback</a></li>
+            </ul>
+        </nav>
+
+        <main id="main-content">
+            <header>
+                <h1>Introduction to Robotics: Dynamics and Control</h1>
+                <p>An intuitive guide to the core concepts of robotic motion and control, from simple pendulums to complex quadrotors.</p>
+            </header>
+
+            <section id="topic1" class="topic-section">
+                <h3>1. Undamped Pendulum Dynamics</h3>
+                <h4>Simple Explanation</h4>
+                <p>Imagine a weight swinging on a string with no friction or air resistance. This is an "undamped" pendulum[1]. It would theoretically swing back and forth forever in a perfect, repeating pattern. This idealized model is the starting point for understanding more complex robotic movements[1].</p>
+                <h4>The Math Behind It</h4>
+                <p>The motion is described by the formula below[1]. This equation says that the pendulum's acceleration (θ̈) depends on gravity (g) and its current angle (θ). Since nothing slows it down, it keeps moving.</p>
+                <div class="math-formula">mℓθ̈ + mgℓsin(θ) = 0</div>
+                
+                <div class="animation-container">
+                    <h5>Interactive Pendulum Animation</h5>
+                    <div class="pendulum-stage" id="pendulum1"></div>
+                    <div class="controls">
+                        <button onclick="startUndampedPendulum()">Start Animation</button>
+                        <button onclick="stopAllAnimations()">Stop</button>
+                        <label>Initial Angle:</label>
+                        <input type="range" id="angle1" min="10" max="170" value="45" onchange="updateAngleDisplay()">
+                        <span id="angleValue1">45°</span>
+                    </div>
+                </div>
+
+                <div class="animation-container">
+                    <h5>Phase Portrait</h5>
+                    <div class="plot-container" id="phasePortrait1"></div>
+                </div>
+            </section>
+
+            <section id="topic2" class="topic-section">
+                <h3>2. Damping in Pendulum Motion</h3>
+                <h4>Simple Explanation</h4>
+                <p>Now, let's be more realistic. In the real world, friction and air resistance cause the swinging pendulum to slow down and eventually stop. This effect is called "damping"[1]. Damping removes energy from the system, which is why things don't swing forever.</p>
+                <h4>The Math Behind It</h4>
+                <p>We add a "damping term" to our equation[1]. The new term, bθ̇, represents the damping force, which is proportional to the pendulum's velocity (θ̇)[1]. The bigger the 'b', the faster it stops.</p>
+                <div class="math-formula">mℓθ̈ + bθ̇ + mgℓsin(θ) = 0</div>
+                
+                <div class="animation-container">
+                    <h5>Damped Pendulum Animation</h5>
+                    <div class="pendulum-stage" id="pendulum2"></div>
+                    <div class="controls">
+                        <button onclick="startDampedPendulum()">Start Animation</button>
+                        <button onclick="stopAllAnimations()">Stop</button>
+                        <label>Damping (b):</label>
+                        <input type="range" id="damping" min="0.1" max="2" step="0.1" value="0.5" onchange="updateDampingDisplay()">
+                        <span id="dampingValue">0.5</span>
+                    </div>
+                </div>
+
+                <div class="animation-container">
+                    <h5>Damped Phase Portrait</h5>
+                    <div class="plot-container" id="phasePortrait2"></div>
+                </div>
+            </section>
+            
+            <section id="topic3" class="topic-section">
+                <h3>3. Damped Pendulum with External Torque</h3>
+                <h4>Simple Explanation</h4>
+                <p>What if we want to keep the damped pendulum swinging, or even make it stand upright (a very unstable position)? We need to add energy back into the system. We can do this with a motor that applies a "torque" or rotational force[1]. This is the basic idea behind controlling a robot's joints.</p>
+                <h4>The Math Behind It</h4>
+                <p>The equation now includes τ (tau), which is the external torque we apply[1]. By carefully choosing how much torque to apply at the right moments, we can counteract the damping and control the pendulum's motion[1].</p>
+                <div class="math-formula">mℓθ̈ + bθ̇ + mgℓsin(θ) = τ</div>
+                
+                <div class="animation-container">
+                    <h5>Controlled Pendulum Animation</h5>
+                    <div class="pendulum-stage" id="pendulum3"></div>
+                    <div class="controls">
+                        <button onclick="startControlledPendulum()">Start Control</button>
+                        <button onclick="stopAllAnimations()">Stop</button>
+                        <label>Target Angle:</label>
+                        <input type="range" id="targetAngle" min="-180" max="180" value="0" onchange="updateTargetDisplay()">
+                        <span id="targetValue">0°</span>
+                    </div>
+                </div>
+
+                <div class="animation-container">
+                    <h5>Control Response</h5>
+                    <div class="plot-container" id="controlResponse"></div>
+                </div>
+            </section>
+            
+            <section id="topic4" class="topic-section">
+                <h3>4. Energy-Based Analysis of Pendulum</h3>
+                <h4>Simple Explanation</h4>
+                <p>Another way to think about control is through energy. A pendulum has two types of energy: kinetic (from motion) and potential (from its height)[1]. To control it, we can measure its current total energy and compare it to the energy it *should* have at the desired position (e.g., standing upright). We then apply torque to make up for the difference[1].</p>
+                <h4>The Math Behind It</h4>
+                <p>We look at the rate of change of energy, dE/dt[1]. For a damped pendulum, this rate is negative because energy is being lost. Our control goal is to add torque such that the total energy moves towards a desired level, E_desired[1]. The controller calculates the energy error and applies torque to reduce it.</p>
+                <div class="math-formula">dE/dt = -bθ̇² + τθ̇</div>
+                
+                <div class="animation-container">
+                    <h5>Energy Evolution</h5>
+                    <div class="plot-container" id="energyPlot"></div>
+                    <div class="controls">
+                        <button onclick="startEnergyAnalysis()">Start Analysis</button>
+                        <button onclick="stopAllAnimations()">Stop</button>
+                        <label>Control On:</label>
+                        <input type="checkbox" id="energyControl">
+                    </div>
+                </div>
+            </section>
+            
+            <section id="topic5" class="topic-section">
+                <h3>5. Energy Shaping Control</h3>
+                <h4>Simple Explanation</h4>
+                <p>"Energy shaping" is a specific control technique where the controller acts like a virtual spring or damper to "shape" the system's energy landscape[1]. The goal is to create a new, artificial energy minimum at the desired state, so the system naturally settles there. It's like carving a valley in a landscape so a ball will naturally roll into it.</p>
+                <h4>The Math Behind It</h4>
+                <p>A common energy shaping control law is shown below[1]. This means the applied torque (τ) is proportional to the difference between the current energy (E) and the desired energy (E_desired), pushing the system towards the desired state[1].</p>
+                <div class="math-formula">τ = -k(E - E_desired)</div>
+                
+                <div class="animation-container">
+                    <h5>3D Energy Landscape</h5>
+                    <div class="plot-container" id="energyLandscape"></div>
+                    <div class="controls">
+                        <button onclick="generate3DLandscape()">Generate Landscape</button>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="topic6" class="topic-section">
+                <h3>6. Generalized n-Link Serial Manipulator Dynamics</h3>
+                <h4>Simple Explanation</h4>
+                <p>Now we move from a single pendulum to a full robotic arm with multiple joints ("n-links")[1]. The physics gets more complex because the motion of each link affects all the others. Think of your own arm: moving your shoulder changes the position of your elbow and hand. We need a generalized way to describe this.</p>
+                <h4>The Math Behind It</h4>
+                <p>The dynamics are captured by a matrix equation[1]:
+                    <ul>
+                        <li><b>M(q)</b> is the <b>Mass Matrix</b>: it represents the arm's inertia.</li>
+                        <li><b>C(q, q̇)</b> is the <b>Coriolis Matrix</b>: it accounts for interaction forces between rotating links.</li>
+                        <li><b>G(q)</b> is the <b>Gravity Vector</b>: the force of gravity on each link.</li>
+                        <li><b>q</b> represents the angles of all the joints.</li>
+                    </ul>
+                </p>
+                <div class="math-formula">M(q)q̈ + C(q, q̇)q̇ + G(q) = τ</div>
+                
+                <div class="animation-container">
+                    <h5>2-Link Robotic Arm</h5>
+                    <div class="pendulum-stage" id="robotArm"></div> <!-- Changed to pendulum-stage for consistent styling -->
+                    <div class="controls">
+                        <button onclick="startRobotArm()">Start Animation</button>
+                        <button onclick="stopAllAnimations()">Stop</button>
+                        <label>Joint 1:</label>
+                        <input type="range" id="joint1" min="-180" max="180" value="45" onchange="updateRobotArmDisplay()">
+                        <span id="joint1Value">45°</span>
+                        <label>Joint 2:</label>
+                        <input type="range" id="joint2" min="-180" max="180" value="30" onchange="updateRobotArmDisplay()">
+                        <span id="joint2Value">30°</span>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="topic7" class="topic-section">
+                <h3>7. Control of n-Link Manipulators</h3>
+                <h4>Simple Explanation</h4>
+                <p>To make a robotic arm follow a specific path (a trajectory), we need a more advanced controller. A "PD controller" is commonly used. It looks at the <strong>P</strong>roportional error (how far is the joint from where it should be?) and the <strong>D</strong>erivative error (how fast is it moving towards or away from the target?). It then computes the necessary torque to minimize both errors.</p>
+                <h4>The Math Behind It</h4>
+                <p>The control law is shown below[1]. Here, q_d is the desired joint angle, K_p is the proportional gain (how strongly to react to position error), and K_d is the derivative gain (how strongly to react to velocity error)[1]. By "tuning" these gains, engineers can make the arm's movement smooth and precise.</p>
+                <div class="math-formula">τ = q̈_d - K_p(q - q_d) - K_d(q̇ - q̇_d)</div>
+                
+                <div class="animation-container">
+                    <h5>Trajectory Tracking</h5>
+                    <div class="plot-container" id="trajectoryPlot"></div>
+                    <div class="controls">
+                        <button onclick="startTrajectoryTracking()">Start Tracking</button>
+                        <button onclick="stopAllAnimations()">Stop</button>
+                        <label>Kp:</label>
+                        <input type="range" id="kp" min="0.1" max="10" step="0.1" value="2" onchange="updateKpDisplay()">
+                        <span id="kpValue">2.0</span>
+                        <label>Kd:</label>
+                        <input type="range" id="kd" min="0.1" max="5" step="0.1" value="1" onchange="updateKdDisplay()">
+                        <span id="kdValue">1.0</span>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="topic8" class="topic-section">
+                <h3>8. Introduction to Quadrotor Dynamics</h3>
+                <h4>Simple Explanation</h4>
+                <p>A quadrotor (or drone) is a flying robot with four propellers. It's an "underactuated" system, which is a fancy way of saying it has more ways to move (6 degrees of freedom: up/down, left/right, forward/back, and three rotations) than it has motors to directly control them (4 motors)[1]. It flies by changing the speed of its four rotors to generate thrust and torque.</p>
+                
+                <div class="animation-container">
+                    <h5>Quadrotor Forces and Torques</h5>
+                    <div class="quadrotor-container" id="quadrotorViz"></div>
+                    <div class="controls">
+                        <button onclick="startQuadrotorViz()">Start Visualization</button>
+                        <button onclick="stopAllAnimations()">Stop</button>
+                        <label>T1:</label>
+                        <input type="range" id="T1" min="0" max="100" value="25" onchange="updateQuadrotorDisplay()">
+                        <span id="T1Value">25</span>
+                        <label>T2:</label>
+                        <input type="range" id="T2" min="0" max="100" value="25" onchange="updateQuadrotorDisplay()">
+                        <span id="T2Value">25</span>
+                        <label>T3:</label>
+                        <input type="range" id="T3" min="0" max="100" value="25" onchange="updateQuadrotorDisplay()">
+                        <span id="T3Value">25</span>
+                        <label>T4:</label>
+                        <input type="range" id="T4" min="0" max="100" value="25" onchange="updateQuadrotorDisplay()">
+                        <span id="T4Value">25</span>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="topic9" class="topic-section">
+                <h3>9. Motor + Propeller Dynamics</h3>
+                <h4>Simple Explanation</h4>
+                <p>The motors and propellers on a quadrotor don't respond instantly. When the controller commands a speed change, there's a tiny delay as the motor spins up or down[1]. These dynamics are much faster (in the kilohertz range) than the movement of the drone's body (in the hertz range), but this delay is important for high-performance, agile drones[1].</p>
+                
+                <div class="animation-container">
+                    <h5>Motor Response Time</h5>
+                    <div class="plot-container" id="motorResponse"></div>
+                    <div class="controls">
+                        <button onclick="startMotorResponse()">Start Test</button>
+                        <button onclick="stopAllAnimations()">Stop</button>
+                        <label>Time Constant:</label>
+                        <input type="range" id="timeConstant" min="0.01" max="0.5" step="0.01" value="0.1" onchange="updateTimeConstantDisplay()">
+                        <span id="tcValue">0.1s</span>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="topic10" class="topic-section">
+                <h3>10. Translation and Orientation Control in Quadrotors</h3>
+                <h4>Simple Explanation</h4>
+                <p>Controlling a quadrotor is about translating a desired movement (e.g., "go forward") into specific motor speeds. To go up, all motors speed up equally. To roll left, the right motor speeds up and the left motor slows down[1]. The trick is that to move forward (translate), the drone must first change its orientation (pitch forward)[1].</p>
+                
+                <div class="animation-container">
+                    <h5>Motor Mixer Interactive Tool</h5>
+                    <div class="controls">
+                        <label>Thrust:</label>
+                        <input type="range" id="thrustControl" min="0" max="100" value="50" onchange="updateMixer()">
+                        <span id="thrustValue">50</span><br>
+                        <label>Roll (L):</label>
+                        <input type="range" id="rollControl" min="-50" max="50" value="0" onchange="updateMixer()">
+                        <span id="rollValue">0</span><br>
+                        <label>Pitch (M):</label>
+                        <input type="range" id="pitchControl" min="-50" max="50" value="0" onchange="updateMixer()">
+                        <span id="pitchValue">0</span><br>
+                        <label>Yaw (N):</label>
+                        <input type="range" id="yawControl" min="-50" max="50" value="0" onchange="updateMixer()">
+                        <span id="yawValue">0</span>
+                    </div>
+                    <div class="plot-container" id="mixerOutput"></div>
+                </div>
+            </section>
+            
+            <section id="topic11" class="topic-section">
+                <h3>11. PID Controller Simulation</h3>
+                <h4>Simple Explanation</h4>
+                <p>A Proportional-Integral-Derivative (PID) controller is a widely used feedback control loop mechanism. It calculates an "error" value as the difference between a desired setpoint and a measured process variable. The controller attempts to minimize the error by adjusting the process control inputs.
+                    <ul>
+                        <li><strong>Proportional (Kp):</strong> Responds to the current error. A larger Kp means a stronger response to the error.</li>
+                        <li><strong>Integral (Ki):</strong> Responds to the accumulation of past errors. This helps eliminate steady-state errors.</li>
+                        <li><strong>Derivative (Kd):</strong> Responds to the rate at which the error is changing. This helps dampen oscillations and anticipate future errors.</li>
+                    </ul>
+                </p>
+                
+                <div class="animation-container">
+                    <h5>Interactive PID Simulation</h5>
+                    <div class="pid-simulation-stage" id="pidSimulationViz"></div>
+                    <div class="controls">
+                        <button onclick="startPIDControllerAnimation()">Start Simulation</button>
+                        <button onclick="stopAllAnimations()">Stop</button>
+                        <label>Kp:</label>
+                        <input type="range" id="kpPID" min="0" max="5" step="0.1" value="0.5" onchange="updatePIDGainsDisplay()">
+                        <span id="kpPIDValue">0.5</span>
+                        <label>Ki:</label>
+                        <input type="range" id="kiPID" min="0" max="1" step="0.01" value="0.01" onchange="updatePIDGainsDisplay()">
+                        <span id="kiPIDValue">0.01</span>
+                        <label>Kd:</label>
+                        <input type="range" id="kdPID" min="0" max="2" step="0.05" value="0.1" onchange="updatePIDGainsDisplay()">
+                        <span id="kdPIDValue">0.1</span>
+                    </div>
+                    <div class="plot-container" id="pidResponsePlot"></div>
+                </div>
+            </section>
+            
+            <section id="topic12" class="topic-section">
+                <h3>12. Full-State Feedback and Stabilization</h3>
+                <h4>Simple Explanation</h4>
+                <p>This brings everything together. To be stable and accurate, the control system needs to constantly know the drone's complete "state" (position, orientation, and all velocities) from sensors like GPS and gyroscopes[1]. This is called "full-state feedback." The controllers use this feedback to constantly correct errors and ensure the drone follows its commands precisely.</p>
+                <h4>The Math Behind It</h4>
+                <p>This involves tuning the gains (k_p, k_i, k_d) for all the PID controllers in the hierarchy[1]. The goal is to make the error (e = q_desired - q_actual) go to zero quickly and smoothly. The equation below shows how properly chosen gains guarantee that the error (e) will shrink to zero over time[1].</p>
+                <div class="math-formula">ë + k_d ė + k_p e = 0</div>
+                
+                <div class="animation-container">
+                    <h5>Drone Flight Simulation</h5>
+                    <div class="quadrotor-container" id="droneSimulation"></div>
+                    <div class="controls">
+                        <button onclick="startDroneSimulation()">Start Flight</button>
+                        <button onclick="stopAllAnimations()">Stop</button>
+                        <label>Kp Gains:</label>
+                        <input type="range" id="kpDrone" min="0.1" max="5" step="0.1" value="2" onchange="updateDroneGainsDisplay()">
+                        <span id="kpDroneValue">2.0</span>
+                        <label>Kd Gains:</label>
+                        <input type="range" id="kdDrone" min="0.1" max="3" step="0.1" value="1" onchange="updateDroneGainsDisplay()">
+                        <span id="kdDroneValue">1.0</span>
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+
+    <script>
+        // Global variables
+        let animationIntervals = {};
+        let animationFrameIds = {}; // Changed to store requestAnimationFrame IDs
+
+        // Utility functions
+        function createCanvas(containerId, width = 400, height = 350) {
+            const container = document.getElementById(containerId);
+            if (!container) return null;
+            // Clear existing content and append canvas
+            container.innerHTML = `<canvas width="${width}" height="${height}"></canvas>`;
+            return container.querySelector('canvas');
+        }
+
+        function getCanvasContext(containerId) {
+            const canvas = document.querySelector(`#${containerId} canvas`);
+            return canvas ? canvas.getContext('2d') : null;
+        }
+
+        function stopAllAnimations() {
+            // Clear setInterval animations
+            Object.values(animationIntervals).forEach(clearInterval);
+            animationIntervals = {};
+
+            // Cancel requestAnimationFrame animations
+            Object.values(animationFrameIds).forEach(cancelAnimationFrame);
+            animationFrameIds = {};
+        }
+
+        // --- 2D PENDULUM RENDERING ---
+        function drawTrue2DPendulum(containerId, angle, { length = 150, color = '#007bff', trail = [], targetAngle = null }) {
+            const ctx = getCanvasContext(containerId);
+            if (!ctx) return;
+            
+            const canvas = ctx.canvas;
+            const centerX = canvas.width / 2;
+            const centerY = 50; 
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw target angle visualization
+            if (targetAngle !== null) {
+                const targetX = centerX + length * Math.sin(targetAngle);
+                const targetY = centerY + length * Math.cos(targetAngle);
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(targetX, targetY);
+                ctx.strokeStyle = 'rgba(40, 167, 69, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(targetX, targetY, 15, 0, 2 * Math.PI);
+                ctx.fillStyle = 'rgba(40, 167, 69, 0.3)';
+                ctx.fill();
+                ctx.setLineDash([]);
+            }
+
+            // Draw trail
+            if (trail.length > 1) {
+                ctx.beginPath();
+                ctx.moveTo(trail[0].x, trail[0].y);
+                for (let i = 1; i < trail.length; i++) {
+                    ctx.lineTo(trail[i].x, trail[i].y);
+                }
+                ctx.strokeStyle = 'rgba(0, 123, 255, 0.3)';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+
+            // Bob position
+            const bobX = centerX + length * Math.sin(angle);
+            const bobY = centerY + length * Math.cos(angle);
+
+            // Rod
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(bobX, bobY);
+            ctx.strokeStyle = '#343a40';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            
+            // Pivot - more prominent
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 8, 0, 2 * Math.PI);
+            ctx.fillStyle = '#495057'; /* Darker pivot */
+            ctx.shadowColor = 'rgba(0,0,0,0.3)';
+            ctx.shadowBlur = 5;
+            ctx.fill();
+            ctx.shadowColor = 'transparent'; /* Reset shadow */
+
+            // Bob - with gradient for spherical look
+            ctx.beginPath();
+            ctx.arc(bobX, bobY, 20, 0, 2 * Math.PI);
+            const gradient = ctx.createRadialGradient(bobX - 5, bobY - 5, 5, bobX, bobY, 20);
+            gradient.addColorStop(0, '#ffffff');
+            gradient.addColorStop(1, color);
+            ctx.fillStyle = gradient;
+            ctx.shadowColor = 'rgba(0,0,0,0.4)'; /* Bob shadow */
+            ctx.shadowBlur = 10;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.shadowColor = 'transparent'; /* Reset shadow */
+        }
+
+        // --- PENDULUM ANIMATIONS ---
+        function startUndampedPendulum() {
+            stopAllAnimations();
+            createCanvas('pendulum1'); // The canvas will be inside #pendulum1
+            let angle = parseFloat(document.getElementById('angle1').value) * Math.PI / 180;
+            let velocity = 0;
+            const g = 9.81, L = 1, dt = 0.016;
+            let animationDataUndamped = { x: [], y: [] }; // Use a local variable for animationData
+            const trail = [];
+
+            animationIntervals.undamped = setInterval(() => {
+                const acceleration = -(g / L) * Math.sin(angle);
+                velocity += acceleration * dt;
+                angle += velocity * dt;
+
+                const data = animationDataUndamped;
+                data.x.push(angle * 180 / Math.PI);
+                data.y.push(velocity);
+                if(data.x.length > 500) { data.x.shift(); data.y.shift(); }
+
+                const ctx = getCanvasContext('pendulum1');
+                if(ctx){
+                    // The 'length' here is just for drawing, not physics.
+                    // Keep it consistent with drawTrue2DPendulum's default.
+                    const centerX = ctx.canvas.width / 2, centerY = 50, length = 150; 
+                    trail.push({ x: centerX + length * Math.sin(angle), y: centerY + length * Math.cos(angle) });
+                    if(trail.length > 100) trail.shift();
+                }
+
+                drawTrue2DPendulum('pendulum1', angle, { trail: trail, color: '#007bff' });
+                updatePhasePortrait('phasePortrait1', animationDataUndamped, 'Undamped Phase Portrait');
+            }, 16);
+        }
+
+        function startDampedPendulum() {
+            stopAllAnimations();
+            createCanvas('pendulum2');
+            let angle = Math.PI / 2;
+            let velocity = 0;
+            const g = 9.81, L = 1, dt = 0.016, m = 1;
+            const b = parseFloat(document.getElementById('damping').value);
+            let animationDataDamped = { x: [], y: [] }; // Use a local variable for animationData
+            const trail = [];
+
+            animationIntervals.damped = setInterval(() => {
+                const acceleration = -(g / L) * Math.sin(angle) - (b / (m * L * L)) * velocity;
+                velocity += acceleration * dt;
+                angle += velocity * dt;
+
+                const data = animationDataDamped;
+                data.x.push(angle * 180 / Math.PI);
+                data.y.push(velocity);
+                if(data.x.length > 500) { data.x.shift(); data.y.shift(); }
+
+                const ctx = getCanvasContext('pendulum2');
+                if(ctx){
+                    const centerX = ctx.canvas.width / 2, centerY = 50, length = 150;
+                    trail.push({ x: centerX + length * Math.sin(angle), y: centerY + length * Math.cos(angle) });
+                    if(trail.length > 150) trail.shift();
+                }
+
+                drawTrue2DPendulum('pendulum2', angle, { trail: trail, color: '#dc3545' });
+                updatePhasePortrait('phasePortrait2', animationDataDamped, 'Damped Phase Portrait (Spiral)');
+            }, 16);
+        }
+
+        function startControlledPendulum() {
+            stopAllAnimations();
+            createCanvas('pendulum3');
+            let angle = Math.PI / 4;
+            let velocity = 0;
+            const g = 9.81, L = 1, dt = 0.016, m = 1, b = 0.5, kp = 15, kd = 8;
+            const targetAngle = parseFloat(document.getElementById('targetAngle').value) * Math.PI / 180;
+            let animationDataControlled = { time: [], angle: [], target: [] }; // Use a local variable for animationData
+            let time = 0;
+
+            animationIntervals.controlled = setInterval(() => {
+                const error = targetAngle - angle;
+                const tau = kp * error - kd * velocity;
+                const acceleration = -(g / L) * Math.sin(angle) - (b / (m * L * L)) * velocity + tau / (m * L * L);
+                velocity += acceleration * dt;
+                angle += velocity * dt;
+                time += dt;
+
+                const data = animationDataControlled;
+                data.time.push(time);
+                data.angle.push(angle * 180 / Math.PI);
+                data.target.push(targetAngle * 180 / Math.PI);
+                if(data.time.length > 500) { Object.values(data).forEach(arr => arr.shift()); }
+
+                drawTrue2DPendulum('pendulum3', angle, { color: '#28a745', targetAngle: targetAngle });
+                updateControlResponse('controlResponse', animationDataControlled);
+            }, 16);
+        }
+
+        function startEnergyAnalysis() {
+            stopAllAnimations();
+            let angle = Math.PI / 6, velocity = 0, time = 0;
+            const g = 9.81, L = 1, m = 1, b = 0.5, dt = 0.016;
+            const targetEnergy = m * g * L;
+            let animationDataEnergy = { time: [], energy: [], target: [] }; // Use a local variable for animationData
+
+            animationIntervals.energy = setInterval(() => {
+                const controlOn = document.getElementById('energyControl').checked;
+                let tau = 0;
+                if (controlOn) {
+                    const currentEnergy = 0.5 * m * L * L * velocity * velocity - m * g * L * Math.cos(angle);
+                    tau = -2 * (currentEnergy - targetEnergy) * Math.sign(velocity);
+                }
+
+                const acceleration = -(g / L) * Math.sin(angle) - (b / (m * L * L)) * velocity + tau / (m * L * L);
+                velocity += acceleration * dt;
+                angle += velocity * dt;
+                time += dt;
+
+                const currentEnergy = 0.5 * m * L * L * velocity * velocity - m * g * L * Math.cos(angle);
+                const data = animationDataEnergy;
+                data.time.push(time);
+                data.energy.push(currentEnergy);
+                data.target.push(targetEnergy);
+                if(data.time.length > 300) { Object.values(data).forEach(arr => arr.shift()); }
+
+                updateEnergyPlot('energyPlot', data);
+            }, 16);
+        }
+
+        // --- ROBOT ARM ANIMATION (FIXED) ---
+        function startRobotArm() {
+            stopAllAnimations();
+            // Ensure canvas is created inside the container with proper dimensions
+            createCanvas('robotArm', 400, 350); 
+            updateRobotArmVisualization(); 
+            animationIntervals.robotArm = setInterval(updateRobotArmVisualization, 50);
+        }
+
+        function updateRobotArmVisualization() {
+            const joint1 = parseFloat(document.getElementById('joint1').value) * Math.PI / 180;
+            const joint2 = parseFloat(document.getElementById('joint2').value) * Math.PI / 180;
+            const ctx = getCanvasContext('robotArm');
+            if (!ctx) return;
+            const canvas = ctx.canvas;
+            const cx = canvas.width / 2, cy = canvas.height - 50, l1 = 100, l2 = 80;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Calculate joint positions - corrected order of declaration
+            const x1 = cx + l1 * Math.cos(joint1 - Math.PI/2);
+            const y1 = cy + l1 * Math.sin(joint1 - Math.PI/2);
+            const x2 = x1 + l2 * Math.cos(joint1 + joint2 - Math.PI/2);
+            const y2 = y1 + l2 * Math.sin(joint1 + joint2 - Math.PI/2);
+            
+            // Draw first link
+            ctx.lineWidth = 12; 
+            ctx.lineCap = 'round';
+            ctx.beginPath(); 
+            ctx.moveTo(cx, cy); 
+            ctx.lineTo(x1, y1); 
+            ctx.strokeStyle = '#007bff'; 
+            ctx.stroke();
+
+            // Draw second link
+            ctx.lineWidth = 10;
+            ctx.beginPath(); 
+            ctx.moveTo(x1, y1); 
+            ctx.lineTo(x2, y2); 
+            ctx.strokeStyle = '#28a745'; 
+            ctx.stroke();
+
+            // Draw joints
+            ctx.beginPath(); ctx.arc(cx, cy, 12, 0, 2 * Math.PI); ctx.fillStyle = '#343a40'; ctx.fill(); // Base joint
+            ctx.beginPath(); ctx.arc(x1, y1, 10, 0, 2 * Math.PI); ctx.fillStyle = '#343a40'; ctx.fill(); // Elbow joint
+            ctx.beginPath(); ctx.arc(x2, y2, 12, 0, 2 * Math.PI); ctx.fillStyle = '#dc3545'; ctx.fill(); // End effector
+        }
+
+        function startTrajectoryTracking() {
+            stopAllAnimations();
+            let time = 0, position = 0, velocity = 0;
+            const dt = 0.016;
+            let animationDataTrajectory = { time: [], desired: [], actual: [] }; // Use local variable
+
+            animationIntervals.trajectory = setInterval(() => {
+                const kp = parseFloat(document.getElementById('kp').value);
+                const kd = parseFloat(document.getElementById('kd').value);
+                const desired = Math.sin(time);
+                const desiredVel = Math.cos(time);
+                const acceleration = kp * (desired - position) + kd * (desiredVel - velocity);
+                velocity += acceleration * dt;
+                position += velocity * dt;
+                time += dt;
+
+                const data = animationDataTrajectory;
+                data.time.push(time);
+                data.desired.push(desired);
+                data.actual.push(position);
+                if(data.time.length > 200) { Object.values(data).forEach(arr => arr.shift()); }
+                
+                updateTrajectoryPlot('trajectoryPlot', data);
+            }, 16);
+        }
+
+        function startQuadrotorViz() {
+            stopAllAnimations();
+            createCanvas('quadrotorViz', 400, 300);
+            updateQuadrotorVisualization();
+            animationIntervals.quadrotor = setInterval(updateQuadrotorVisualization, 50);
+        }
+
+        function updateQuadrotorVisualization() {
+            const motors = ['T1', 'T2', 'T3', 'T4'].map(id => parseFloat(document.getElementById(id).value));
+            const ctx = getCanvasContext('quadrotorViz');
+            if (!ctx) return;
+            const canvas = ctx.canvas;
+            const cx = canvas.width / 2, cy = canvas.height / 2, arm = 60;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath(); ctx.moveTo(cx - arm, cy); ctx.lineTo(cx + arm, cy);
+            ctx.moveTo(cx, cy - arm); ctx.lineTo(cx, cy + arm);
+            ctx.strokeStyle = '#343a40'; ctx.lineWidth = 4; ctx.stroke();
+            
+            const positions = [{x: cx-arm, y:cy}, {x:cx+arm, y:cy}, {x:cx, y:cy-arm}, {x:cx, y:cy+arm}];
+            motors.forEach((thrust, i) => {
+                const p = positions[i];
+                ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, 2*Math.PI); ctx.fillStyle = '#007bff'; ctx.fill();
+                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.y - thrust); ctx.strokeStyle = '#28a745'; ctx.lineWidth = 3; ctx.stroke();
+            });
+        }
+        
+        function startMotorResponse() {
+            stopAllAnimations();
+            let time = 0, actualThrust = 20;
+            const dt = 0.01;
+            let animationDataMotorResponse = { time: [], command: [], actual: [] }; // Use local variable
+
+            animationIntervals.motorResponse = setInterval(() => {
+                const timeConstant = parseFloat(document.getElementById('timeConstant').value);
+                const commandThrust = time > 1 ? 80 : 20;
+                actualThrust += (commandThrust - actualThrust) * dt / timeConstant;
+                time += dt;
+                
+                if (time > 5) { time = 0; actualThrust = 20; animationDataMotorResponse = { time: [], command: [], actual: [] }; }
+
+                const data = animationDataMotorResponse;
+                data.time.push(time);
+                data.command.push(commandThrust);
+                data.actual.push(actualThrust);
+                if(data.time.length > 500) { Object.values(data).forEach(arr => arr.shift()); }
+                
+                updateMotorResponsePlot('motorResponse', data);
+            }, 10);
+        }
+        
+        function startDroneSimulation() {
+            stopAllAnimations();
+            createCanvas('droneSimulation', 400, 300);
+            let x=200, y=150, vx=0, vy=0, t=0;
+            const path = [];
+
+            animationIntervals.droneSimulation = setInterval(() => {
+                const kp = parseFloat(document.getElementById('kpDrone').value);
+                const kd = parseFloat(document.getElementById('kdDrone').value);
+                const targetX = 200 + 100 * Math.sin(t*0.5);
+                const targetY = 150 + 50 * Math.sin(t);
+                vx += (kp * (targetX - x) - kd * vx) * 0.01;
+                vy += (kp * (targetY - y) - kd * vy) * 0.01;
+                x += vx * 0.1; y += vy * 0.1;
+                t += 0.1;
+                path.push({x,y});
+                if(path.length > 200) path.shift();
+                
+                const ctx = getCanvasContext('droneSimulation');
+                if(!ctx) return;
+                ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+                ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y); path.forEach(p => ctx.lineTo(p.x, p.y));
+                ctx.strokeStyle = '#007bff'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.beginPath(); ctx.arc(targetX, targetY, 8, 0, 2*Math.PI); ctx.fillStyle = '#dc3545'; ctx.fill();
+                ctx.beginPath(); ctx.arc(x, y, 6, 0, 2*Math.PI); ctx.fillStyle = '#28a745'; ctx.fill();
+            }, 50);
+        }
+
+        // --- PID CONTROLLER SIMULATION (NEW) ---
+        let pidSimulationState = {
+            position: 0,
+            velocity: 0,
+            integralError: 0,
+            lastError: 0,
+            time: 0,
+            target: 0, // Will be set to canvas center
+            history: { time: [], position: [], target: [] }
+        };
+        const pidSimulationDt = 0.016; // Simulation time step
+
+        function startPIDControllerAnimation() {
+            stopAllAnimations(); // Stop any previous animations
+            const canvas = createCanvas('pidSimulationViz', 600, 200); // Create canvas for PID visual
+            if (!canvas) return;
+
+            // Initialize PID state
+            pidSimulationState = {
+                position: 0, // Start at 0, target will be center
+                velocity: 0,
+                integralError: 0,
+                lastError: 0,
+                time: 0,
+                target: canvas.width / 2, // Target is the center of the canvas
+                history: { time: [], position: [], target: [] }
+            };
+
+            function animatePIDController(timestamp) {
+                const kp = parseFloat(document.getElementById('kpPID').value);
+                const ki = parseFloat(document.getElementById('kiPID').value);
+                const kd = parseFloat(document.getElementById('kdPID').value);
+
+                const error = pidSimulationState.target - pidSimulationState.position;
+                pidSimulationState.integralError += error * pidSimulationDt;
+                const derivativeError = (error - pidSimulationState.lastError) / pidSimulationDt;
+
+                const output = kp * error + ki * pidSimulationState.integralError + kd * derivativeError;
+
+                // Simple physics model: acceleration proportional to controller output
+                const acceleration = output * 0.01; // Scale factor for visual effect
+                pidSimulationState.velocity += acceleration * pidSimulationDt;
+                pidSimulationState.position += pidSimulationState.velocity * pidSimulationDt;
+
+                // Apply some damping to the velocity to prevent infinite oscillation
+                pidSimulationState.velocity *= 0.98; 
+
+                pidSimulationState.lastError = error;
+                pidSimulationState.time += pidSimulationDt;
+
+                // Keep history for plotting
+                pidSimulationState.history.time.push(pidSimulationState.time);
+                pidSimulationState.history.position.push(pidSimulationState.position);
+                pidSimulationState.history.target.push(pidSimulationState.target);
+
+                // Limit history length for performance
+                const maxHistory = 500;
+                if (pidSimulationState.history.time.length > maxHistory) {
+                    pidSimulationState.history.time.shift();
+                    pidSimulationState.history.position.shift();
+                    pidSimulationState.history.target.shift();
+                }
+
+                drawPIDControllerViz(canvas, pidSimulationState);
+                updatePIDResponsePlot('pidResponsePlot', pidSimulationState.history);
+
+                animationFrameIds.pidSimulation = requestAnimationFrame(animatePIDController);
+            }
+            animationFrameIds.pidSimulation = requestAnimationFrame(animatePIDController); // Initial call
+        }
+
+        function drawPIDControllerViz(canvas, state) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const trackY = canvas.height / 2;
+            const objectRadius = 15;
+
+            // Draw track
+            ctx.beginPath();
+            ctx.moveTo(0, trackY);
+            ctx.lineTo(canvas.width, trackY);
+            ctx.strokeStyle = '#6c757d';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Draw target
+            ctx.beginPath();
+            ctx.moveTo(state.target, trackY - 20);
+            ctx.lineTo(state.target, trackY + 20);
+            ctx.strokeStyle = '#dc3545';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(state.target, trackY, 5, 0, 2 * Math.PI);
+            ctx.fillStyle = '#dc3545';
+            ctx.fill();
+
+            // Draw controlled object
+            // Map position (which can be negative or positive around target) to canvas X
+            // Assuming initial position 0 maps to canvas.width/4 and target maps to canvas.width/2
+            const visualPosition = canvas.width / 4 + state.position; 
+            
+            ctx.beginPath();
+            ctx.arc(visualPosition, trackY, objectRadius, 0, 2 * Math.PI);
+            ctx.fillStyle = '#007bff';
+            ctx.strokeStyle = '#0056b3';
+            ctx.lineWidth = 2;
+            ctx.fill();
+            ctx.stroke();
+
+            // Add text for current position
+            ctx.fillStyle = '#212529';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Pos: ${state.position.toFixed(2)}`, visualPosition, trackY + objectRadius + 15);
+        }
+
+        function updatePIDResponsePlot(plotId, data) {
+            Plotly.newPlot(plotId, [
+                { x: data.time, y: data.position, name: 'Actual Position', line: {color: '#007bff'} },
+                { x: data.time, y: data.target, name: 'Target Position', line: {color: '#dc3545', dash: 'dash'} }
+            ], { 
+                title: 'PID Response Over Time', 
+                xaxis: {title: 'Time (s)'}, 
+                yaxis: {title: 'Position'}, 
+                height: 350,
+                margin: {t: 40, b: 40, l: 40, r: 40} // Adjust margins
+            });
+        }
+
+
+        // --- PLOTLY PLOTS (UNCHANGED) ---
+        function updatePhasePortrait(plotId, data, title) {
+            Plotly.newPlot(plotId, [{ x: data.x, y: data.y, mode: 'lines', line: {color: '#007bff'} }], 
+                { title: title, xaxis: {title: 'Angle (deg)'}, yaxis: {title: 'Velocity (rad/s)'}, height: 350 });
+        }
+        function updateControlResponse(plotId, data) {
+            Plotly.newPlot(plotId, [
+                { x: data.time, y: data.angle, name: 'Actual', line: {color: '#007bff'} },
+                { x: data.time, y: data.target, name: 'Target', line: {color: '#dc3545', dash: 'dash'} }
+            ], { title: 'Control Response', xaxis: {title: 'Time (s)'}, yaxis: {title: 'Angle (deg)'}, height: 350 });
+        }
+        function updateEnergyPlot(plotId, data) {
+            Plotly.newPlot(plotId, [
+                { x: data.time, y: data.energy, name: 'Current', line: {color: '#007bff'} },
+                { x: data.time, y: data.target, name: 'Target', line: {color: '#28a745', dash: 'dash'} }
+            ], { title: 'Energy Evolution', xaxis: {title: 'Time (s)'}, yaxis: {title: 'Energy (J)'}, height: 350 });
+        }
+        function updateTrajectoryPlot(plotId, data) {
+            Plotly.newPlot(plotId, [
+                { x: data.time, y: data.actual, name: 'Actual', line: {color: '#007bff'} },
+                { x: data.time, y: data.desired, name: 'Desired', line: {color: '#dc3545', dash: 'dash'} }
+            ], { title: 'Trajectory Tracking', xaxis: {title: 'Time (s)'}, yaxis: {title: 'Position'}, height: 350 });
+        }
+        function updateMotorResponsePlot(plotId, data) {
+            Plotly.newPlot(plotId, [
+                { x: data.time, y: data.actual, name: 'Actual', line: {color: '#007bff'} },
+                { x: data.time, y: data.command, name: 'Command', line: {color: '#dc3545', dash: 'dash'} }
+            ], { title: 'Motor Response', xaxis: {title: 'Time (s)'}, yaxis: {title: 'Thrust (%)'}, height: 350 });
+        }
+        function generate3DLandscape() {
+            const x = [], y = [], z = [];
+            for (let angle = -Math.PI; angle <= Math.PI; angle += 0.2) {
+                const z_row = [];
+                for (let vel = -10; vel <= 10; vel += 1) {
+                    z_row.push(0.5 * 1 * 1 * vel*vel - 9.81 * 1 * Math.cos(angle));
+                }
+                x.push(Array(z_row.length).fill(angle));
+                y.push(Array.from({length: z_row.length}, (_, i) => -10 + i));
+                z.push(z_row);
+            }
+            Plotly.newPlot('energyLandscape', [{ z, x, y, type: 'surface' }], 
+                { title: '3D Energy Landscape', scene: { xaxis:{title:'Angle'}, yaxis:{title:'Velocity'}, zaxis:{title:'Energy'}}, height: 400 });
+        }
+        function updateMixer() {
+            const controls = {
+                thrust: parseFloat(document.getElementById('thrustControl').value),
+                roll: parseFloat(document.getElementById('rollControl').value),
+                pitch: parseFloat(document.getElementById('pitchControl').value),
+                yaw: parseFloat(document.getElementById('yawControl').value)
+            };
+            Object.keys(controls).forEach(key => document.getElementById(`${key}Value`).textContent = controls[key]);
+            const motors = [
+                controls.thrust - controls.roll + controls.pitch - controls.yaw,
+                controls.thrust + controls.roll + controls.pitch + controls.yaw,
+                controls.thrust - controls.roll - controls.pitch + controls.yaw,
+                controls.thrust + controls.roll - controls.pitch - controls.yaw
+            ].map(v => Math.max(0, v));
+            Plotly.newPlot('mixerOutput', [{ x: ['T1','T2','T3','T4'], y: motors, type: 'bar' }], 
+                { title: 'Motor Outputs', yaxis: {title: 'Thrust (%)'}, height: 300 });
+        }
+        // Removed old generateFlowchart as it's replaced by startHierarchicalControlAnimation
+
+        // --- EVENT LISTENERS AND UI UPDATES ---
+        function updateAngleDisplay(){ document.getElementById('angleValue1').textContent = document.getElementById('angle1').value + '°'; }
+        function updateDampingDisplay(){ document.getElementById('dampingValue').textContent = document.getElementById('damping').value; }
+        function updateTargetDisplay(){ document.getElementById('targetValue').textContent = document.getElementById('targetAngle').value + '°'; }
+        function updateRobotArmDisplay(){
+            document.getElementById('joint1Value').textContent = document.getElementById('joint1').value + '°';
+            document.getElementById('joint2Value').textContent = document.getElementById('joint2').value + '°';
+        }
+        function updateKpDisplay(){ document.getElementById('kpValue').textContent = document.getElementById('kp').value; }
+        function updateKdDisplay(){ document.getElementById('kdValue').textContent = document.getElementById('kd').value; }
+        function updateQuadrotorDisplay(){ ['T1','T2','T3','T4'].forEach(id => document.getElementById(`${id}Value`).textContent = document.getElementById(id).value); }
+        function updateTimeConstantDisplay(){ document.getElementById('tcValue').textContent = document.getElementById('timeConstant').value + 's'; }
+        function updateDroneGainsDisplay(){
+            document.getElementById('kpDroneValue').textContent = document.getElementById('kpDrone').value;
+            document.getElementById('kdDroneValue').textContent = document.getElementById('kdDrone').value;
+        }
+        function updatePIDGainsDisplay(){
+            document.getElementById('kpPIDValue').textContent = document.getElementById('kpPID').value;
+            document.getElementById('kiPIDValue').textContent = document.getElementById('kiPID').value;
+            document.getElementById('kdPIDValue').textContent = document.getElementById('kdPID').value;
+        }
+
+        // --- PAGE LOAD AND NAVIGATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const links = document.querySelectorAll('#sidebar a');
+            const sections = document.querySelectorAll('.topic-section');
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        links.forEach(link => {
+                            link.classList.toggle('active', link.getAttribute('href').substring(1) === entry.target.id);
+                        });
+                    }
+                });
+            }, { rootMargin: "-50% 0px -50% 0px" });
+
+            sections.forEach(section => observer.observe(section));
+            links.forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+
+            // Initialize static plots
+            updateMixer();
+            generate3DLandscape();
+            // Initialize PID gain displays
+            updatePIDGainsDisplay();
+        });
+
+        window.addEventListener('beforeunload', stopAllAnimations);
+
+        // Add roundRect to CanvasRenderingContext2D.prototype if it doesn't exist
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, width, height, radius) {
+                if (typeof radius === 'number') {
+                    radius = { tl: radius, tr: radius, br: radius, bl: radius };
+                } else if (typeof radius === 'object') {
+                    radius = { ...{ tl: 0, tr: 0, br: 0, bl: 0 }, ...radius };
+                } else {
+                    radius = { tl: 0, tr: 0, br: 0, bl: 0 };
+                }
+                this.beginPath();
+                this.moveTo(x + radius.tl, y);
+                this.lineTo(x + width - radius.tr, y);
+                this.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
+                this.lineTo(x + width, y + height - radius.br);
+                this.quadraticCurveTo(x + width, y + height, x + width - radius.br, y + height);
+                this.lineTo(x + radius.bl, y + height);
+                this.quadraticCurveTo(x, y + height, x, y + height - radius.bl);
+                this.lineTo(x, y + radius.tl);
+                this.quadraticCurveTo(x, y, x + radius.tl, y);
+                this.closePath();
+                return this;
+            };
+        }
+    </script>
+
+</body>
+</html>
